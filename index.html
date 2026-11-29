@@ -301,7 +301,7 @@
 
     <h4>JLCMC</h4>
     <p><code>TXCJ-{surface}-{spec}-L{lengthMM}</code> for 20-series, <code>TXCK-{surface}-{spec}-L{lengthMM}</code> for 30-series.</p>
-    <p><strong>20-series (TXCJ) surfaces:</strong> <code>H6</code> natural, <code>H7</code> black, <code>W1</code> white painted, <code>B2</code> wood color.</p>
+    <p><strong>20-series (TXCJ) surfaces:</strong> <code>H6</code> natural, <code>H7</code> black, <code>B2</code> white, <code>W1</code> natural wood color.</p>
     <p><strong>20-series specs:</strong> <code>2020, 2020A, 2020B, 2020C, 2020D, 2020E, 2020H, 2020R, 2040, 2040A, 2040C, 2040H, 2060, 2080, 2525, 2550, 4060S, 4080S, 4420, 4420R</code>.</p>
     <p><strong>30-series (TXCK) surfaces:</strong> <code>H6</code> natural, <code>H7</code> black.</p>
     <p><strong>30-series specs:</strong> <code>3030, 3030A, 3030B, 3030C, 3030G, 3030H, 3030T, 3030R, 3030RS, 3045M, 3060, 3060A, 3060B, 3060G, 3090, 30120, 30150, 5050S, 6060, 6630, 6630R</code> with optional <code>J</code> prefix for Lightweight tier (<code>J3030, J3060, J3090, J6060…</code>).</p>
@@ -342,7 +342,7 @@
       <li><strong>JLCMC 30-series RS radius (R30)</strong> ≠ MISUMI HFSR6 (R25). 5-series corner radii are smaller (HFSR5 ≈ R10) — verify JLCMC 2020R against the drawing.</li>
       <li><strong>Cut tolerance:</strong> JLCMC default ±0.3 mm (L≤1000) is tighter than MISUMI's ±0.5 mm — no alteration needed.</li>
       <li><strong>Material:</strong> JLCMC = A6063-T5 throughout. MISUMI HFS5 = A6N01SS-T5 / 6005A-T5; MISUMI NFS5 / HFS6 = 6063 family; <code>GFS6</code> = 6061-T6 (no JLCMC equivalent).</li>
-      <li><strong>JLCMC 20-series exclusive finishes:</strong> W1 (white painted) and B2 (wood color) — no MISUMI equivalent.</li>
+      <li><strong>JLCMC 20-series exclusive finishes:</strong> B2 (white) and W1 (natural wood color) — no MISUMI equivalent.</li>
       <li><strong>MISUMI 20-series HFST shape (T = 2-slot + 2-flat):</strong> JLCMC 20-series catalog does not list a T variant — translator falls back to the bare section and flags the gap.</li>
     </ul>
   </details>
@@ -415,7 +415,7 @@ const MISUMI_FAMILY = {
   'CAF':   { surface: 'H6', tier: 'std',   shape: '',  series: ['5','6'], noJlcmc: true,
             warn: 'CAF = clear coating over anodize. JLCMC has no equivalent — closest is H6.' },
   'HFSY':  { surface: 'H6', tier: 'std',   shape: '',  series: ['5','6'], noJlcmc: true,
-            warn: 'HFSY = yellow baked-on finish. JLCMC offers H6 (natural) / H7 (black) / W1 (white, 20-series only) / B2 (wood, 20-series only).' },
+            warn: 'HFSY = yellow baked-on finish. JLCMC offers H6 (natural) / H7 (black) / B2 (white, 20-series only) / W1 (natural wood color, 20-series only).' },
 
   // 6-series only
   'HFSL':  { surface: 'H6', tier: 'light', shape: '',  series: ['6'] },
@@ -1044,9 +1044,9 @@ function jlcmcToMisumi(input) {
 
   // Surface mapping: H6 → clear, H7 → black; W1 / B2 (5-series only) → no MISUMI equivalent.
   if (parsed.surface === 'W1') {
-    notes.push({ text: 'JLCMC W1 (white painted) has no MISUMI equivalent — falling back to clear anodize (HFS).', err: true });
+    notes.push({ text: 'JLCMC W1 (natural wood color) has no MISUMI equivalent — falling back to clear anodize (HFS).', err: true });
   } else if (parsed.surface === 'B2') {
-    notes.push({ text: 'JLCMC B2 (wood color, painted + transfer-printed) has no MISUMI equivalent — falling back to clear anodize (HFS).', err: true });
+    notes.push({ text: 'JLCMC B2 (white) has no MISUMI equivalent — falling back to clear anodize (HFS).', err: true });
   }
   const blackSurface = parsed.surface === 'H7';
   const lightTier = parsed.tier === 'light';
@@ -1230,8 +1230,8 @@ function explainJlcmc(partStr) {
   const surfaceName = {
     H6: 'natural-color sandblasting oxidation',
     H7: 'black sandblasting oxidation',
-    W1: 'white painted (20-series only)',
-    B2: 'wood color, painted + transfer-printed (20-series only)',
+    W1: 'natural wood color (20-series only)',
+    B2: 'white (20-series only)',
   }[parsed.surface] || parsed.surface;
   rows.push({ token: parsed.surface, meaning: surfaceName });
 
