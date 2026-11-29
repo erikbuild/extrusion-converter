@@ -182,3 +182,20 @@ test('explainJlcmc reads RK positions from the right end', () => {
   const row = rows.find(r => r.token === 'A100');
   assert.ok(row && /right end/.test(row.meaning));
 });
+
+for (const [code, finish] of [['B2', 'white'], ['W1', 'natural wood color']]) {
+  test(`TXCJ ${code} displays the supplier finish without changing the MISUMI fallback`, () => {
+    const part = `TXCJ-${code}-2020-L420`;
+    const result = jlcmcToMisumi(part);
+    assert.equal(explainJlcmc(part).find(row => row.token === code)?.meaning, `${finish} (20-series only)`);
+    assert.equal(result.result, 'HFS5-2020-420');
+    assert.ok(result.notes.some(note => note.err
+      && note.text.includes(`${code} (${finish})`)
+      && note.text.includes('falling back to clear anodize')));
+  });
+}
+
+test('TXCJ standard natural and black finishes keep their respective MISUMI series', () => {
+  assert.equal(jlcmcToMisumi('TXCJ-H6-2020-L420').result, 'HFS5-2020-420');
+  assert.equal(jlcmcToMisumi('TXCJ-H7-2020-L420').result, 'HFSB5-2020-420');
+});
